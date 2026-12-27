@@ -32,6 +32,8 @@ sealed partial class Flow
     int layout;
     enum Effect { Aurora, Fire, Storm }
     Effect effect;
+    readonly int[] palettes=new int[2]; // Aurora, Fire
+    int ActivePalette { get { return raining?0:palettes[(int)effect]; } }
     bool fire { get { return effect==Effect.Fire; } }
     bool raining { get { return effect==Effect.Storm; } }
     readonly Storm storm=new Storm();
@@ -92,6 +94,10 @@ sealed partial class Flow
             if(lines.Length>=14 && int.TryParse(lines[13],out saved))
                 flameJumpPercent=Math.Max(0,Math.Min(300,saved));
             storm.Load(lines,14);
+            int start=14+storm.Settings.Length;
+            for(int i=0;i<palettes.Length && start+i<lines.Length;i++)
+                if(int.TryParse(lines[start+i],out saved) && saved>=0 && saved<=4)
+                    palettes[i]=saved;
             if(source!=path)
             {
                 Directory.CreateDirectory(dataFolder);
@@ -110,7 +116,7 @@ sealed partial class Flow
             File.WriteAllText(path,(wallpaper?"desktop":"overlay")+nl+string.Join(nl,values)
                 +nl+layout+nl+effect.ToString().ToLowerInvariant()+nl+string.Join(nl,fireOpacity)
                 +nl+(soundEnabled?"on":"off")+nl+soundVolume+nl+flameJumpPercent
-                +nl+string.Join(nl,storm.Settings));
+                +nl+string.Join(nl,storm.Settings)+nl+string.Join(nl,palettes));
         }
         catch(Exception e) { tray.ShowBalloonTip(3000,Flow.T("无法保存设置","Cannot save settings"),e.Message,ToolTipIcon.Warning); }
     }
@@ -140,7 +146,7 @@ sealed partial class Flow
         try
         {
             surface.Renderer.Render(surface.Bits,(float)clock.Elapsed.TotalSeconds,ActiveOpacity*.01f,
-                audio.Bands,gain,layout,(int)effect,flameJumpPercent*.01f,raining?storm:null,audio.TakeBurst());
+                audio.Bands,gain,layout,(int)effect,flameJumpPercent*.01f,ActivePalette,raining?storm:null,audio.TakeBurst());
             surface.Present();
         }
         catch(Exception e) { Failed(e); }
@@ -198,10 +204,19 @@ sealed partial class Flow
         panel.Controls.Add(new Label { Text=wallpaper?Flow.T("壁纸模式","Wallpaper"):Flow.T("全局置顶","Always on top"),
             Left=22,Top=18,Width=330,Height=32,ForeColor=Color.Teal });
         panel.Controls.Add(new Label { Left=22,Top=56,Width=90,Text=Flow.T("视觉特效","Effect") });
-        ComboBox effects=new ComboBox { Left=115,Top=52,Width=236,DropDownStyle=ComboBoxStyle.DropDownList };
+        ComboBox effects=new ComboBox { Left=115,Top=52,Width=98,DropDownStyle=ComboBoxStyle.DropDownList };
         effects.Items.AddRange(new object[] { Flow.T("极光","Aurora"), Flow.T("火焰","Fire"), Flow.T("暴雨","Storm") });
         effects.SelectedIndex=(int)effect;
         panel.Controls.Add(effects);
+        ComboBox colors=new ComboBox { Left=221,Top=52,Width=130,DropDownStyle=ComboBoxStyle.DropDownList,
+            AccessibleName=Flow.T("配色","Palette") };
+        panel.Controls.Add(colors);
+        colors.SelectionChangeCommitted+=delegate {
+            if(raining || colors.SelectedIndex<0) return;
+            palettes[(int)effect]=colors.SelectedIndex;
+            Save();
+            Frame();
+        };
         TrackBar heightBar=Slider(0,Flow.T("最大高度","Maximum height"));
         TrackBar opacityBar=Slider(1,Flow.T("不透明度","Opacity"));
         TrackBar gainBar=Slider(2,Flow.T("音频灵敏度","Audio sensitivity"));
@@ -246,6 +261,17 @@ sealed partial class Flow
         weather.Click+=delegate { StormSettings(); };
         panel.Controls.Add(weather);
         Action refresh=delegate {
+            colors.Visible=!raining;
+            effects.Width=raining?236:98;
+            colors.Items.Clear();
+            if(!raining)
+            {
+                colors.Items.Add(Flow.T("默认配色","Default"));
+                colors.Items.AddRange(fire
+                    ?new object[] { Flow.T("冰蓝","Ice Blue"),Flow.T("紫晶","Amethyst"),Flow.T("翡翠","Jade"),Flow.T("玫瑰金","Rose Gold") }
+                    :new object[] { Flow.T("暮霞","Sunset"),Flow.T("深海","Deep Sea"),Flow.T("樱雪","Sakura"),Flow.T("琥珀","Amber") });
+                colors.SelectedIndex=ActivePalette;
+            }
             jump.Visible=jumpLabel.Visible=burn.Visible=volume.Visible=volumeText.Visible=!raining;
             weather.Visible=raining;
             jump.Enabled=jumpLabel.Enabled=burn.Enabled=fire;

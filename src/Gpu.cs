@@ -114,13 +114,14 @@ sealed unsafe class Gpu : IDisposable
         }
         Com.Method<Buffers>(ctx,8)(ctx,0,1,ref rainInput);
     }
-    public void Render(P dest,float time,float opacity,float[] bands,float gain,int layout,int effect,float flameJump,Storm storm,float burst)
+    public void Render(P dest,float time,float opacity,float[] bands,float gain,int layout,int effect,float flameJump,int palette,Storm storm,float burst)
     {
         values[0]=width; values[1]=height; values[2]=time; values[3]=opacity;
         values[4]=gain; values[5]=layout; values[6]=effect;
         values[7]=flameJump;
         lock(bands) Array.Copy(bands,0,values,8,Spectrum.Count);
         bool locate=storm!=null && storm.WriteFrame(time,values,8+Spectrum.Count,burst);
+        values[8+Spectrum.Count+6]=palette; // Former padding beside strikeCount
         Com.Method<Update>(ctx,48)(ctx,constants,0,P.Zero,values,0,0);
         if(storm!=null) PrepareRain(storm,locate);
         Com.Method<Draw>(ctx,13)(ctx,3,0);

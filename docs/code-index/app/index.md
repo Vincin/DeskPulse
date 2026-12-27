@@ -4,7 +4,8 @@
 
 | 场景 | 源码路径 | 关键符号 | 手动验证 |
 | --- | --- | --- | --- |
-| 单文件发布、品牌与退出 | build.cmd、src/app.manifest、src/Program.cs | Flow.Main、Brand、VersionLabel、Dispose | dist/律光.exe、托盘退出 |
+| 单文件发布、品牌与退出 | build.cmd、src/app.manifest、src/Program.cs | Flow.Main、Brand、VersionLabel、Dispose | dist/DeskPulse.exe、托盘退出 |
+| 火焰与极光独立配色 | src/Controls.cs | Settings、palettes、ActivePalette、LoadSettings、Save、Frame | 切换特效与语言，重启确认各自选择 |
 | 矢量标志与多尺寸图标 | assets/LumaBeat.svg、assets/BuildIcon.ps1、assets/LumaBeat.ico | BuildIcon.ps1、appIcon | 核对资源管理器、托盘与窗口图标 |
 | 用户配置迁移及日志 | src/Controls.cs、src/Host.cs | SettingsSource、dataFolder、LoadSettings、Failed | 核对旧配置保留及本地用户目录 |
 | 双语界面 | src/Language.cs | T、SwitchLanguage、LocalizeMenu | 切换和重启 |

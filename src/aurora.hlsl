@@ -7,7 +7,7 @@ cbuffer Frame : register(b0) {
     float gain; float layoutMode; float effectMode; float flameJump;
     float4 bands[32];
     float rainTime, rainAmount, wind, splashAmount;
-    float cloudAmount, strikeCount, pad0, pad1;
+    float cloudAmount, strikeCount, palette, pad1;
     Strike strikes[8];
 };
 float4 Vertex(uint id:SV_VertexID):SV_Position {
@@ -39,6 +39,20 @@ float energyAt(float x) {
 
 float3 curtainColor(float u,float t,float altitude) {
     float hue=.68*noise1(5.2*u+.27*t+17)+.32*noise1(13*u-.19*t);
+    if(palette>.5) {
+        float3 low,mid,high;
+        if(palette<1.5) {
+            low=float3(1,.46,.10); mid=float3(1,.12,.43); high=float3(.40,.14,1);
+        } else if(palette<2.5) {
+            low=float3(.01,.12,.88); mid=float3(.01,.59,1); high=float3(.14,1,.87);
+        } else if(palette<3.5) {
+            low=float3(.50,.32,1); mid=float3(1,.48,.76); high=float3(.82,.94,1);
+        } else {
+            low=float3(.95,.19,.025); mid=float3(1,.60,.055); high=float3(1,.96,.53);
+        }
+        float phase=.78*hue+.42*altitude;
+        return lerp(lerp(low,mid,smoothstep(.17,.53,phase)),high,smoothstep(.48,.91,phase));
+    }
     float3 jade=lerp(float3(.05,1,.31),float3(.27,1,.72),smoothstep(.12,.5,hue));
     float3 blue=lerp(float3(.01,.93,.98),float3(.11,.49,1),smoothstep(.58,.86,hue));
     float3 body=lerp(jade,blue,smoothstep(.41,.72,hue+.15*altitude));
@@ -139,6 +153,18 @@ float turbulence(float2 p) {
 
 // Rising eddies displace a continuous fuel field. Heights are normalized
 // to the work strip while horizontal scales follow the pixel aspect ratio.
+void fireColors(out float3 outer,out float3 inner,out float3 tip) {
+    if(palette<1.5) {
+        outer=float3(.05,.18,1); inner=float3(.10,.86,1); tip=float3(.55,.75,1);
+    } else if(palette<2.5) {
+        outer=float3(.36,.04,.95); inner=float3(.87,.38,1); tip=float3(1,.19,.62);
+    } else if(palette<3.5) {
+        outer=float3(.01,.60,.34); inner=float3(.50,1,.29); tip=float3(.03,.91,.96);
+    } else {
+        outer=float3(.99,.09,.29); inner=float3(1,.63,.34); tip=float3(1,.45,.73);
+    }
+}
+
 float3 flameLight(float2 uv,float energy) {
     float y=uv.y;
     float x=uv.x*clamp(size.x/size.y,4.0,18.0);
@@ -170,7 +196,16 @@ float3 flameLight(float2 uv,float energy) {
                     smoothstep(.28,.77,.64*small+.36*fuel));
     hot=lerp(hot,ice,cool);
     float glow=exp2(-5.5*y/reach)*(.45+.55*fuel);
-    return hot*shell*(.77+.23*core)+float3(.26,.105,.029)*glow;
+    float3 halo=float3(.26,.105,.029);
+    if(palette>.5) {
+        float3 outer,inner,tip;
+        fireColors(outer,inner,tip);
+        hot=lerp(outer,inner,smoothstep(.01,.49,heat));
+        hot=lerp(hot,lerp(inner,float3(1,1,1),.83),smoothstep(.48,1.08,heat)*(.65+.35*core));
+        hot=lerp(hot,tip,cool);
+        halo=.26*lerp(outer,inner,.32);
+    }
+    return hot*shell*(.77+.23*core)+halo*glow;
 }
 
 // Each source gets an independent clock. Keep its path inside the cell
@@ -194,7 +229,13 @@ float3 sparkLight(float2 uv,float energy,float seed) {
     float glow=exp2(-1.35*d)+.16*exp2(-.13*d);
     float life=smoothstep(.01,.14,age)*(1-smoothstep(.49,1,age));
     float visible=smoothstep(.4,.62,fireHash(id+21)+.28*energy);
-    return lerp(float3(1,.85,.29),float3(1,.16,.018),age)*glow*life*visible;
+    float3 spark=lerp(float3(1,.85,.29),float3(1,.16,.018),age);
+    if(palette>.5) {
+        float3 outer,inner,tip;
+        fireColors(outer,inner,tip);
+        spark=lerp(lerp(inner,float3(1,1,1),.42),outer,age);
+    }
+    return spark*glow*life*visible;
 }
 
 float4 firePixel(float2 uv) {

@@ -7,6 +7,7 @@
 | 默认输出与采样 | src/Audio.cs | Audio.Capture、DefaultDevice | 播放、静音、切换设备 |
 | 加窗 FFT 与分频衰减 | src/Spectrum.cs | Spectrum.Transform、Analyze | 比较不同音高 |
 | GPU 资源及帧回读 | src/Gpu.cs | Gpu.Render、Com.Method | 观察画面和资源占用 |
+| 极光与火焰配色 | src/Gpu.cs、src/aurora.hlsl | Gpu.Render、palette、curtainColor、fireColors、flameLight、sparkLight | 对比默认色和四套新配色，观察光幕渐变、焰尖和火星 |
 | 折叠光幕、光密度和渐变 | src/aurora.hlsl | Pixel、aurora、sheetDepth、segmentDensity、limitedLift、localEnergy、curtainColor | 比较静音和音乐下的下沿起伏、褶皱和局部形变 |
 | 火焰与火星 | src/aurora.hlsl | firePixel、flameLight、turbulence、sparkLight | 切换特效，观察静音和音乐下的焰舌与火星 |
 | 音频额外升高量 | src/Gpu.cs、src/aurora.hlsl | Gpu.Render、flameJump、flameLight | 固定灵敏度，对比 0%、100%、150% |
