@@ -1,0 +1,31 @@
+name: Release DeskPulse
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Windows x64
+        shell: cmd
+        run: call build.cmd
+      - name: Publish verified version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $exe = Get-Item dist/DeskPulse.exe
+          if ($tag -cnotmatch '^v[0-9]{1,5}\.[0-9]{2}$' -or "v$($exe.VersionInfo.ProductVersion)" -cne $tag) {
+            throw "Tag does not match executable"
+          }
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash
+          $notes = Get-Content "releases/$tag.md" -Raw
+          "$notes`nSHA-256: $hash" | Set-Content notes.md -Encoding utf8
+          gh release create $tag $exe.FullName --verify-tag --title "DeskPulse $tag" --notes-file notes.md

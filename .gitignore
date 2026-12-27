@@ -1,0 +1,14 @@
+bin/
+dist/
+obj/
+settings.txt
+*.log
+*.exe
+*.pdb
+*.key
+*.pem
+.env*
+.vs/
+*.user
+*.pfx
+.gitattributes.local
