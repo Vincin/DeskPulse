@@ -11,7 +11,7 @@
 | 双语界面 | src/Language.cs | T、SwitchLanguage、LocalizeMenu | 切换和重启 |
 | 开机启动 | src/Startup.cs | ConfigureStartup、SyncStartup | 当前用户登录项 |
 | 更新与版本发布 | src/Updates.cs、.github/workflows/release.yml | CheckUpdates、publish | 标签、版本与校验值 |
-| 特效切换、频谱排列、参数及动画调度 | src/Controls.cs | LoadSettings、Save、ActiveOpacity、SyncSound、Slider、Settings、ChangeMode、Frame | 切换特效和显示模式，重启确认不透明度与音效设置 |
+| 默认火焰、特效排序与切换、频谱排列、参数及动画调度 | src/Controls.cs | StartFlow、LoadSettings、Save、ActiveOpacity、SyncSound、Slider、Settings、effectOrder、ChangeMode、Frame | 核对火焰、暴雨、极光顺序，首次启动或记录无效时显示火焰，重启恢复上次选择，--storm 启动暴雨，保留不透明度与音效设置 |
 | 工作区变化与恢复 | src/Host.cs | CheckHost、Failed | 更改分辨率 |
 | 穿透与桌面层级 | src/Surface.cs | Surface.Desktop、WndProc、Present | 框选与拖动 |
 | 火焰跃动幅度 | src/Controls.cs | flameJumpPercent、Settings、Frame | 切换特效并重启检查滑块值 |

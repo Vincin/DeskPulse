@@ -8,14 +8,14 @@ using System.Reflection;
 [assembly: AssemblyTitle(Flow.Brand)]
 [assembly: AssemblyProduct(Flow.Brand)]
 [assembly: AssemblyDescription("Audio-reactive desktop effects")]
-[assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyFileVersion("0.3.0.0")]
 [assembly: AssemblyInformationalVersion(Flow.VersionLabel)]
 
 sealed partial class Flow : ApplicationContext
 {
     internal const string Brand="DeskPulse";
-    internal const string VersionLabel="0.02";
+    internal const string VersionLabel="0.03";
     readonly Icon appIcon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     [STAThread] static void Main()

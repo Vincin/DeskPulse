@@ -31,7 +31,7 @@ sealed partial class Flow
     readonly int[] minimum={6,5,0}, maximum={65,100,250};
     int layout;
     enum Effect { Aurora, Fire, Storm }
-    Effect effect;
+    Effect effect=Effect.Fire;
     readonly int[] palettes=new int[2]; // Aurora, Fire
     int ActivePalette { get { return raining?0:palettes[(int)effect]; } }
     bool fire { get { return effect==Effect.Fire; } }
@@ -71,7 +71,8 @@ sealed partial class Flow
             int saved;
             if(lines.Length>=8 && int.TryParse(lines[7],out saved) && saved>=0 && saved<=2)
                 layout=saved;
-            if(lines.Length>=9) effect=lines[8]=="storm"?Effect.Storm:lines[8]=="fire"?Effect.Fire:Effect.Aurora;
+            if(lines.Length>=9)
+                effect=lines[8]=="storm"?Effect.Storm:lines[8]=="aurora"?Effect.Aurora:Effect.Fire;
             wallpaper=lines[0]=="desktop";
             for(int i=0;i<6;i++)
             {
@@ -205,8 +206,11 @@ sealed partial class Flow
             Left=22,Top=18,Width=330,Height=32,ForeColor=Color.Teal });
         panel.Controls.Add(new Label { Left=22,Top=56,Width=90,Text=Flow.T("视觉特效","Effect") });
         ComboBox effects=new ComboBox { Left=115,Top=52,Width=98,DropDownStyle=ComboBoxStyle.DropDownList };
-        effects.Items.AddRange(new object[] { Flow.T("极光","Aurora"), Flow.T("火焰","Fire"), Flow.T("暴雨","Storm") });
-        effects.SelectedIndex=(int)effect;
+        Effect[] effectOrder={Effect.Fire,Effect.Storm,Effect.Aurora};
+        foreach(Effect item in effectOrder)
+            effects.Items.Add(item==Effect.Fire?Flow.T("火焰","Fire"):
+                item==Effect.Storm?Flow.T("暴雨","Storm"):Flow.T("极光","Aurora"));
+        effects.SelectedIndex=Array.IndexOf(effectOrder,effect);
         panel.Controls.Add(effects);
         ComboBox colors=new ComboBox { Left=221,Top=52,Width=130,DropDownStyle=ComboBoxStyle.DropDownList,
             AccessibleName=Flow.T("配色","Palette") };
@@ -284,7 +288,8 @@ sealed partial class Flow
         };
         refresh();
         effects.SelectedIndexChanged+=delegate {
-            effect=(Effect)effects.SelectedIndex;
+            if(effects.SelectedIndex<0) return;
+            effect=effectOrder[effects.SelectedIndex];
             storm.Suspend();
             SyncSound();
             refresh();
